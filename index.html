@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live — QEngine A-KF UkisAI suite</title>
+<style>
+ body{background:#0b0e14;color:#e6edf3;font-family:"Segoe UI",system-ui,sans-serif;margin:0;padding:24px}
+ .wrap{max-width:980px;margin:0 auto}
+ header{background:linear-gradient(135deg,#11161f,#14202e);border:1px solid #263043;border-radius:14px;padding:20px 26px;margin-bottom:14px}
+ h1{margin:0 0 6px;font-size:23px} h1 .acc{color:#7ee787}
+ .meta{color:#8b98a9;font-size:13px;margin:0}
+ #live{color:#7ee787;font-weight:700}
+ .panel{background:#11161f;border:1px solid #263043;border-radius:14px;padding:18px 22px;margin-bottom:14px}
+ .panel h2{margin:0 0 12px;font-size:16px} .panel h2 .no{color:#58a6ff}
+ table{width:100%;border-collapse:collapse;font-size:14px}
+ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #232c3d;font-variant-numeric:tabular-nums}
+ th{color:#8b98a9;font-weight:600}
+ .score{color:#7ee787;font-weight:700} .pending{color:#e3b341;font-weight:700}
+ .grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+ .stat{background:#0d131c;border:1px solid #232c3d;border-radius:10px;padding:12px 14px}
+ .stat .v{font-size:21px;font-weight:750} .stat .l{color:#8b98a9;font-size:12px;margin-top:3px;line-height:1.45}
+ .green{color:#7ee787}.blue{color:#58a6ff}
+ .bar{height:12px;background:#1c2433;border-radius:6px;overflow:hidden;min-width:140px}
+ .fill{height:100%;background:linear-gradient(90deg,#2ea043,#7ee787)}
+ .fill.bluef{background:linear-gradient(90deg,#1f6feb,#58a6ff)}
+ .foot{color:#8b98a9;font-size:12.5px} code{background:#1c2433;padding:1px 6px;border-radius:5px;font-size:12.5px}
+ .log{font-family:Consolas,monospace;font-size:12.5px;color:#9fb3c8;margin:4px 0}
+</style></head><body><div class="wrap">
+<header>
+ <h1>Live storyboard — <span class="acc">QEngine A-KF</span> · UkisAI suite</h1>
+ <p class="meta">Qwen4-35B-A3B-KF4-DenseINT8 · QEngine 2.2.0 · RTX 5090 · conc 16 · <span id="live">● LIVE</span> · data as of <span id="now">…</span></p>
+</header>
+<div class="panel"><h2><span class="no">01</span> Engine right now</h2><div class="grid" id="eng"></div></div>
+<div class="panel"><h2><span class="no">02</span> Benchmarks</h2><div id="bench"></div></div>
+<div class="panel"><h2><span class="no">03</span> Suite log</h2><div id="suite"></div>
+<p class="foot">Near-live: <code>data.json</code> is committed to this repo every ~5 minutes by a publisher on the host PC, and this page polls it every 30s. If the host is off, the page shows the last committed snapshot and marks itself STALE. Caveats: server-forced temp 0.6 (client sampling stripped), unpinned upstreams, GPQA excluded (gated), ERQA excluded (text-only).</p></div>
+</div>
+<script>
+function fmt(n){ return n==null ? "—" : Number(n).toLocaleString("en-US"); }
+async function pull(){
+  try{
+    const r = await fetch("data.json?t=" + Date.now(), {cache:"no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const ageMin = (Date.now() - new Date(d.now).getTime()) / 60000;
+    const live = document.getElementById("live");
+    if (ageMin > 15){ live.textContent = "● STALE — last update " + Math.round(ageMin) + "m ago"; live.style.color = "#e3b341"; }
+    else { live.textContent = "● LIVE"; live.style.color = ""; }
+    document.getElementById("now").textContent = d.now;
+    const e = d.engine || {}, rate = e.rate || {}, g = d.gpu || {};
+    const stats = [
+      ["tok_s_60 (60s decode)", rate.tok_s_60 ? Math.round(rate.tok_s_60).toLocaleString() : "—", "tok_s_1 " + Math.round(rate.tok_s_1||0) + " · tok_s_10 " + Math.round(rate.tok_s_10||0), "green"],
+      ["Session average", e.avg_tok_s ?? "—", fmt(e.gen_tokens) + " gen tok ÷ " + fmt(e.decode_s) + " decode-s", "blue"],
+      ["Sequences", (e.decode ?? "—") + " decoding", (e.queued ?? 0) + " queued · max in-flight gen " + fmt(e.max_gen), ""],
+      ["GPU", (g.util||"—") + " · " + (g.mem||"—"), (g.power||"—") + " · " + (g.temp||"—") + " · req " + fmt(e.requests) + " err " + fmt(e.errors)]
+    ];
+    document.getElementById("eng").innerHTML = stats.map(s =>
+      '<div class="stat"><div class="v '+s[3]+'">'+s[1]+'</div><div class="l"><b style="color:#c9d4e3">'+s[0]+'</b><br>'+s[2]+'</div></div>').join("");
+    let html = '<table><tr><th>Benchmark</th><th>Progress</th><th></th><th>Score</th><th>Errors</th><th>Mean out tok</th><th>Rate</th><th>ETA</th></tr>';
+    for (const b of d.benches){
+      const pct = b.total ? Math.round(100*b.done/b.total) : 0;
+      let score = '<span class="pending">running / queued</span>';
+      const ss = Object.values(b.scores||{});
+      if (ss.length){ score = ss.map(x => '<span class="score">' + (x.mean!=null ? x.mean.toFixed(2)+"%" : "—") + '</span>').join("<br>"); }
+      const mt = ss.length && ss[0].mean_output_tokens ? Math.round(ss[0].mean_output_tokens).toLocaleString() : "—";
+      html += '<tr><td>' + b.run + '</td><td>' + fmt(b.done) + '/' + fmt(b.total) + '</td>' +
+        '<td><div class="bar"><div class="fill' + (pct<100?' bluef':'') + '" style="width:'+pct+'%"></div></div></td>' +
+        '<td>' + score + '</td><td>' + fmt(b.errors) + '</td><td>' + mt + '</td><td>' + (b.per_min ?? "—") + '/min</td><td>' + (b.eta_min ?? "—") + ' min</td></tr>';
+    }
+    html += '</table>';
+    document.getElementById("bench").innerHTML = html;
+    document.getElementById("suite").innerHTML = (d.suite||[]).map(l => '<div class="log">' + l + '</div>').join("");
+  }catch(err){
+    const live = document.getElementById("live");
+    live.textContent = "● STALE — fetch failed, retrying…"; live.style.color = "#e3b341";
+  }
+}
+pull(); setInterval(pull, 30000);
+</script></body></html>
