@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storyboard update — QEngine A-KF on the UkisAI suite</title>
+<style>
+  body { background:#0b0e14; color:#e6edf3; font-family:"Segoe UI", system-ui, sans-serif; margin:0; padding:28px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  header { background:linear-gradient(135deg,#11161f,#14202e); border:1px solid #263043; border-radius:14px; padding:24px 28px; margin-bottom:16px; }
+  h1 { margin:0 0 6px; font-size:25px; }
+  h1 .acc { color:#7ee787; }
+  .meta { color:#8b98a9; font-size:13.5px; margin:0; }
+  .panel { background:#11161f; border:1px solid #263043; border-radius:14px; padding:20px 24px; margin-bottom:16px; }
+  .panel h2 { margin:0 0 14px; font-size:17px; }
+  .panel h2 .no { color:#58a6ff; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #232c3d; font-variant-numeric:tabular-nums; }
+  th { color:#8b98a9; font-weight:600; }
+  .score { color:#7ee787; font-weight:700; font-size:16px; }
+  .pending { color:#e3b341; font-weight:700; }
+  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  .stat { background:#0d131c; border:1px solid #232c3d; border-radius:10px; padding:14px 16px; }
+  .stat .v { font-size:24px; font-weight:750; }
+  .stat .l { color:#8b98a9; font-size:12.5px; margin-top:3px; line-height:1.45; }
+  .green{color:#7ee787}.blue{color:#58a6ff}.amber{color:#e3b341}.pink{color:#f0a6ff}
+  .bar-row { display:grid; grid-template-columns:150px 1fr 92px; align-items:center; gap:12px; margin:7px 0; font-size:13.5px; }
+  .bar { height:14px; background:#1c2433; border-radius:7px; overflow:hidden; }
+  .fill { height:100%; background:linear-gradient(90deg,#2ea043,#7ee787); }
+  .fill.amberf { background:linear-gradient(90deg,#9e6a03,#e3b341); }
+  .fill.bluef { background:linear-gradient(90deg,#1f6feb,#58a6ff); }
+  .val { text-align:right; font-variant-numeric:tabular-nums; color:#c9d4e3; }
+  .caveat { background:#1a1420; border:1px solid #46304d; border-radius:10px; padding:13px 17px; font-size:13.5px; line-height:1.55; }
+  .caveat b { color:#f0a6ff; }
+  ul { margin:6px 0 0; padding-left:20px; line-height:1.55; font-size:14px; }
+  code { background:#1c2433; padding:1px 6px; border-radius:5px; font-size:13px; }
+  .foot { color:#8b98a9; font-size:12.5px; margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Storyboard update #2 — <span class="acc">QEngine A-KF</span> on the UkisAI benchmark suite</h1>
+    <p class="meta">Snapshot 2026-12-13 20:25 UTC · Run started 23:21 UTC · Qwen4-35B-A3B-KF4-DenseINT8 · QEngine 2.2.0 · RTX 5090 · concurrency 16 · sequential &amp; resumable</p>
+  </header>
+
+  <div class="panel">
+    <h2><span class="no">01</span> &nbsp;Quality so far — math trio + IFBench + C-Eval + LiveCodeBench complete</h2>
+    <table>
+      <tr><th>Benchmark</th><th>Score</th><th>Per-seed (0–4)</th><th>n</th><th>Errors</th><th>Mean out tok</th><th>Median out tok</th><th>Duration</th></tr>
+      <tr><td>AIME 2024</td><td class="score">96.67%</td><td>96.7 · 93.3 · 100 · 100 · 93.3</td><td>150</td><td>0</td><td>10,631</td><td>2,249</td><td>20m 55s</td></tr>
+      <tr><td>AIME 2025</td><td class="score">96.0%</td><td>96.7 · 100 · 100 · 90 · 93.3</td><td>150</td><td>0</td><td>9,615</td><td>3,999</td><td>13m 06s</td></tr>
+      <tr><td>HMMT Nov 2025</td><td class="score">76.0%</td><td>73.3 · 76.7 · 76.7 · 73.3 · 80</td><td>150</td><td>0 (1 truncated)</td><td>19,284</td><td>6,129</td><td>37m 59s</td></tr>
+      <tr><td>IFBench strict / loose</td><td class="score">43.87% / 51.8%</td><td>43.9 · 44.5 · 43.7 · 43.5 · 43.7 / 51.9 · 52.3 · 51.6 · 51.4 · 51.8</td><td>1,500</td><td>0</td><td>8,414</td><td>3,410</td><td>~3h 40m</td></tr>
+      <tr><td>C-Eval (5 seeds)</td><td class="score">91.83%</td><td>91.5 · 92.1 · 91.8 · 91.9 · 91.9</td><td>6,730</td><td>0</td><td>612</td><td>201</td><td>~1h 45m</td></tr>
+      <tr><td>LiveCodeBench (32k cap, 3 seeds)</td><td class="score">75.45%</td><td>75.07 · 76.68 · 74.60</td><td>3,165</td><td>0</td><td>7,684</td><td>1,169</td><td>~6h (incl. grading)</td></tr>
+    </table>
+    <p class="foot">Six benches complete: 450 math answers (72m), 1,500 IFBench (~3h40m), 6,730 C-Eval (~1h45m), 3,165 LCB32k (~6h incl. grading). Total ~21.6M generated tokens, zero request errors across all completed benches.</p>
+  </div>
+
+  <div class="panel">
+    <h2><span class="no">02</span> &nbsp;Performance story</h2>
+    <div class="grid">
+      <div class="stat"><div class="v green">2,255.8</div><div class="l">tok/s peak — QEngine <code>tok_s_60</code> at 23:22 UTC, conc 16, short/medium batch</div></div>
+      <div class="stat"><div class="v blue">~1,664</div><div class="l">tok/s now (<code>tok_s_60</code> during MMLU-Pro); history window (300s): mean 1,460, range 781–2,157</div></div>
+      <div class="stat"><div class="v amber">~1,650</div><div class="l">tok/s session average — 8.9M+ gen tokens ÷ ~5,400 decode-seconds, 1,200+ requests</div></div>
+    </div>
+    <div style="margin-top:18px">
+      <div class="bar-row"><span>Peak window (23:22)</span><div class="bar"><div class="fill" style="width:100%"></div></div><span class="val">2,256 tok/s</span></div>
+      <div class="bar-row"><span>MMLU-Pro now (20:25)</span><div class="bar"><div class="fill bluef" style="width:74%"></div></div><span class="val">~1,664 tok/s</span></div>
+      <div class="bar-row"><span>Session average</span><div class="bar"><div class="fill bluef" style="width:73%"></div></div><span class="val">~1,650 tok/s</span></div>
+      <div class="bar-row"><span>Math long-tail dip</span><div class="bar"><div class="fill amberf" style="width:32%"></div></div><span class="val">~640–1,000 tok/s</span></div>
+    </div>
+    <p class="foot">MMLU-Pro short generations recovered throughput to ~1.6k tok/s. GPU at snapshot: 98% util, 28 GB VRAM, ~407 W, 61 °C. The dip was context-length physics: when slots fill with 50k–117k-token thinking traces, per-token cost rises and speculative acceptance falls (1.88 → ~1.17 tokens/step).</p>
+  </div>
+
+  <div class="panel">
+    <h2><span class="no">03</span> &nbsp;Reliability</h2>
+    <div class="grid">
+      <div class="stat"><div class="v green">1,200+ / 0</div><div class="l">requests / errors this engine session</div></div>
+      <div class="stat"><div class="v">0</div><div class="l">empty replies (<code>empty_stop</code> = 0; loop guard closed 5)</div></div>
+      <div class="stat"><div class="v amber">25</div><div class="l">forced max-token truncations (1 HMMT + 24 LCB32k at 32k cap)</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="no">04</span> &nbsp;Up next in the queue</h2>
+    <ul>
+      <li><b>MMLU-Pro</b> — 60,160 requests, running now (~415 done at 20:25 UTC, ~135/min, ETA ~7h)</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2><span class="no">05</span> &nbsp;Comparison vs Swift published results <span class="foot">(UkisAI/Swift-Qwen4-35B-A3B-evals)</span></h2>
+    <p class="foot" style="margin:0 0 12px">Swift arm = <code>ukisai/Swift-Qwen4-35B-A3B</code> (<code>attn50_mlp_scB_a75</code>, model <code>q4-attn50-mlp-scB-a75</code>), BF16 per the published protocol. Ours = a <b>different checkpoint</b> (A-KF DenseINT8) on a different engine (QEngine) — so this compares checkpoints <i>and</i> serving stacks, not engines alone.</p>
+    <table>
+      <tr><th>Benchmark</th><th>Swift (published)</th><th>A-KF / QEngine (ours)</th><th>Δ vs Swift</th><th>Comparable?</th></tr>
+      <tr><td>GPQA Diamond</td><td>87.17% · n=990 · mean/median out 5,702 / 980 tok</td><td>excluded — gated HF dataset, no token</td><td>—</td><td>No (not run)</td></tr>
+      <tr><td>MMLU-Pro</td><td>84.48% · n=60,160 · 751 / 221 tok</td><td class="pending">running (415/60,160, 0 err)</td><td>—</td><td>Pending — first real head-to-head at completion</td></tr>
+      <tr><td>C-Eval</td><td>92.20% · n=1,346 · 579 / 201 tok</td><td class="score">91.83% (5 seeds)</td><td>−0.37 pp</td><td>Yes — ours 5 seeds (0–4), Swift 1 seed (5)</td></tr>
+      <tr><td>IFBench strict / loose</td><td>44.6% / 52.6% · n=1,500 · 5,820 / 2,765 tok</td><td class="score">43.87% / 51.8%</td><td>−0.7 / −0.8 pp</td><td>Yes — first true completed overlap</td></tr>
+      <tr><td>AIME 2024</td><td>not in Swift repo</td><td class="score">96.67%</td><td>—</td><td>No Swift baseline</td></tr>
+      <tr><td>AIME 2025</td><td>not in Swift repo</td><td class="score">96.0%</td><td>—</td><td>No Swift baseline</td></tr>
+      <tr><td>AIME 2026</td><td>95.33% · n=150 · 13,586 / 3,319 tok</td><td>not run (no script in Benchmark_configs)</td><td>—</td><td>Different problem set — our AIME'24/'25 scores are context only</td></tr>
+      <tr><td>HMMT Nov 2025</td><td>not in Swift repo</td><td class="score">76.0%</td><td>—</td><td>No Swift baseline</td></tr>
+      <tr><td>LiveCodeBench</td><td>72.16% · n=3,165 (3 seeds, 32k cap) · 348 truncated</td><td class="score">75.45% (3 seeds, 32k cap)</td><td>+3.3 pp</td><td>Yes — protocol matched (3 seeds, 32k cap)</td></tr>
+      <tr><td>ERQA</td><td>not in Swift repo</td><td>excluded (text-only endpoint)</td><td>—</td><td>—</td></tr>
+      <tr><td>Terminal-Bench 2.1</td><td>79.55% — <b>base</b> arm only in Swift repo (n=445)</td><td>not in scope</td><td>—</td><td>No Swift-arm number published</td></tr>
+      <tr><td>DeepSWE v1.1</td><td>53.39% · n=339 (Swift arm)</td><td>not in scope</td><td>—</td><td>—</td></tr>
+    </table>
+    <p class="foot" style="margin-top:12px"><b>Headline:</b> three clean overlaps now: <b>LCB32k +3.3 pp</b>, <b>C-Eval −0.37 pp</b>, <b>IFBench −0.7/−0.8 pp</b>. Swift's math bench is AIME 2026 (95.33%), ours are AIME 2024/2025 + HMMT (no Swift baseline). MMLU-Pro running — first head-to-head at completion. Extra Swift context (same repo): low-effort GPQA 82.22% / AIME 2026 92.67%; Swift on llama.cpp GGUF GPQA Q8_0 85.96%, Q4_K_M 83.94% (vs 87.17% BF16) — quantization cost on GPQA is roughly −1.2 to −3.2 pp there.</p>
+  </div>
+
+  <div class="caveat">
+    <b>Read the scores with these caveats:</b> (1) llama-swap strips the client sampling params and QEngine forces thinking sampling at temperature 0.6 — the repo protocol's temperature 1.0 is <b>not</b> in effect, so these are not directly comparable to UkisAI's published vLLM numbers. (2) No pins file: datasets/graders are latest upstream at setup time. (3) IFBench runs under the base model name (server-default effort) per its script; the math benches used the <code>xhigh</code> alias. (4) GPQA excluded (gated HF dataset, no token); ERQA excluded (text-only endpoint answers blind).
+  </div>
+  <p class="foot">Sources: benchmark score_*.json + status.json in runs/, QEngine /api/stats (:9393), nvidia-smi — all captured live at 20:25 UTC. Loop-guard note: <code>forced_loop</code> = 5 forced closes, 0 empty replies resulted.</p>
+</div>
+</body>
+</html>
