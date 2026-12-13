@@ -62,7 +62,7 @@ async function pull(){
       const ss = Object.values(b.scores||{});
       if (ss.length){ score = ss.map(x => '<span class="score">' + (x.mean!=null ? x.mean.toFixed(2)+"%" : "—") + '</span>').join("<br>"); }
       const mt = ss.length && ss[0].mean_output_tokens ? Math.round(ss[0].mean_output_tokens).toLocaleString() : "—";
-      html += '<tr><td>' + b.run + '</td><td>' + fmt(b.done) + '/' + fmt(b.total) + '</td>' +
+      html += '<tr><td>' + b.run + (b.note ? ' <span style="color:#8b98a9">— ' + b.note + '</span>' : '') + '</td><td>' + fmt(b.done) + '/' + fmt(b.total) + '</td>' +
         '<td><div class="bar"><div class="fill' + (pct<100?' bluef':'') + '" style="width:'+pct+'%"></div></div></td>' +
         '<td>' + score + '</td><td>' + fmt(b.errors) + '</td><td>' + mt + '</td><td>' + (b.per_min ?? "—") + '/min</td><td>' + (b.eta_min ?? "—") + ' min</td></tr>';
     }
